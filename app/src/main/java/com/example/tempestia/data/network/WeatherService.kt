@@ -14,7 +14,7 @@ interface WeatherService {
         @Query("lon")
         lon: Double,
         @Query("exclude")
-        exclude: String = "minutely,alerts",
+        exclude: String = "minutely",
         @Query("appid")
         apiKey: String,
         @Query("units")
