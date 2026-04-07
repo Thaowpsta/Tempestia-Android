@@ -6,7 +6,11 @@ import io.mockk.coVerify
 import io.mockk.every
 import io.mockk.mockk
 import junit.framework.TestCase.assertEquals
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
 import org.junit.Before
 import org.junit.Rule
@@ -45,26 +49,22 @@ class SettingsViewModelTest {
         coVerify(exactly = 1) { mockRepository.saveIsCelsius(isCelsius) }
     }
 
+    @OptIn(ExperimentalCoroutinesApi::class)
     @Test
-    fun testSettingsViewModel_showToast_updatesStateCorrectly() = runTest {
-        // Given: The ViewModel is initialized and ready
+    fun testSettingsViewModel_showToast_emitsToSharedFlow() = runTest {
+        // Given: We set up a variable to catch the emitted event
+        var receivedMessage: Int? = null
 
-        // When: We trigger a toast/snackbar message with a specific string resource ID
+        val job = launch(UnconfinedTestDispatcher(testScheduler)) {
+            receivedMessage = viewModel.toastMessage.first()
+        }
+
+        // When: We trigger the toast message
         viewModel.showToast(12345)
 
-        // Then: Assert the state flow is correctly updated with the emitted resource ID
-        assertEquals(12345, viewModel.toastMessage.value)
-    }
+        // Then: Assert the SharedFlow successfully caught and emitted the exact resource ID
+        assertEquals(12345, receivedMessage)
 
-    @Test
-    fun testSettingsViewModel_clearToast_setsStateToNull() = runTest {
-        // Given: The ViewModel already has an active toast/snackbar message state
-        viewModel.showToast(12345)
-
-        // When: We instruct the ViewModel to clear the message state
-        viewModel.clearToast()
-
-        // Then: Assert the state flow is completely reset to null
-        assertEquals(null, viewModel.toastMessage.value)
+        job.cancel()
     }
 }

@@ -60,6 +60,7 @@ import java.util.Calendar
 import kotlin.math.roundToInt
 import androidx.core.net.toUri
 import com.example.tempestia.utils.AnimatedParticleBackground
+import com.example.tempestia.utils.NetworkUtils
 import com.example.tempestia.utils.showToast
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -405,7 +406,13 @@ fun AlertsScreen(viewModel: AlertsViewModel = viewModel()) {
         }
 
         FloatingActionButton(
-            onClick = { viewModel.setShowAddSheet(true) },
+            onClick = {
+                if (NetworkUtils.isNetworkAvailable(context)) {
+                    viewModel.setShowAddSheet(true)
+                } else {
+                    context.showToast(R.string.no_internet)
+                }
+            },
             containerColor = colors.purpleBright,
             shape = CircleShape,
             modifier = Modifier

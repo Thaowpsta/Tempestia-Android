@@ -40,7 +40,9 @@ import com.example.tempestia.ui.favorites.viewModel.FavoriteWeatherState
 import com.example.tempestia.ui.favorites.viewModel.FavoritesViewModel
 import com.example.tempestia.ui.onboarding.view.LocalTempestiaColors
 import com.example.tempestia.utils.AnimatedParticleBackground
+import com.example.tempestia.utils.NetworkUtils
 import com.example.tempestia.utils.getWeatherEmoji
+import com.example.tempestia.utils.showToast
 import kotlin.math.roundToInt
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -215,7 +217,13 @@ fun FavoritesScreen(
         }
 
         FloatingActionButton(
-            onClick = { viewModel.setShowAddSearchDialog(true) },
+            onClick = {
+                if (NetworkUtils.isNetworkAvailable(currentContext)) {
+                    viewModel.setShowAddSearchDialog(true)
+                } else {
+                    currentContext.showToast(R.string.no_internet)
+                }
+            },
             containerColor = colors.purpleBright,
             shape = CircleShape,
             modifier = Modifier

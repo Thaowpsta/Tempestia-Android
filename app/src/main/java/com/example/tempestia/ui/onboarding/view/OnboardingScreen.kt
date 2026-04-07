@@ -49,13 +49,17 @@ fun OnboardingScreen(
             ) { screen ->
                 when (screen) {
                     0 -> SplashScreen(onEnter = { viewModel.setCurrentScreen(1) })
-                    1 -> FeaturesScreen(
-                        onSkip = { viewModel.setCurrentScreen(2) },
-                        onNext = { viewModel.setCurrentScreen(2) }
+
+                    1 -> VideoIntroScreen(onVideoComplete = { viewModel.setCurrentScreen(2) })
+
+                    2 -> FeaturesScreen(
+                        onSkip = { viewModel.setCurrentScreen(3) },
+                        onNext = { viewModel.setCurrentScreen(3) }
                     )
-                    2 -> PermissionsScreen(
+
+                    3 -> PermissionsScreen(
                         viewModel = viewModel,
-                        onBack = { viewModel.setCurrentScreen(1) },
+                        onBack = { viewModel.setCurrentScreen(2) },
                         onFinish = onFinished,
                         onOpenMap = onOpenMap
                     )
